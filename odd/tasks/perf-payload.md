@@ -46,8 +46,25 @@ no por intuición ni por el tamaño en crudo de los chunks.
 - **CSP estricta y fuentes.** Ninguna de las dos es medible sin QA visual; quedan para una fase con verificación
   de diseño.
 
-## Riesgo remanente
+## Limpieza de imágenes huérfanas (2026-12-03)
 
+`scripts/find-orphan-images.js` detecta imágenes de `public/` sin referencias con dos pruebas:
+el nombre no aparece en ningún archivo de texto del repo (incluye variantes con `%20`) y tampoco
+aparece en el build compilado de `dist/`. Se conserva ante cualquier duda.
+
+Se eliminaron **24 archivos (4.21 MB)**: `images/flash.png` (1.86 MB), las grillas grandes
+`category_grid/{refrigeracion,procesador}_grid_tiny.webp` (1.23 MB, sólo existía la versión
+`thumbs/`), `hero/{location,stop,atenttion,methods}_tiny.webp`, y los `category_filter/*_mayor.*`
+del diseño viejo. `optimize-all.js` ahora filtra sus entradas por existencia.
+
+Verificado tras el borrado: 8 rutas (Home, búsqueda, 2 categorías, detalle, `/producto/:id`,
+`/armatupc`, `/puntos-de-retiro`) con **0 errores HTTP de imagen y 0 `<img>` rotas**.
+
+Pendiente de decisión: quedan **332 fotos de producto sin referencias (19.85 MB)** en
+`images/<categoria>/`. No son assets de diseño: son ángulos extra de productos que el catálogo
+actual no lista. Se conservan hasta confirmación.
+
+## Riesgo remanente
 - Las imágenes redimensionadas se ven a 1.5x–2x en pantallas retina; se eligió el ancho a partir del tamaño
   renderizado medido, pero conviene una pasada visual en mobile y en `PuntosRetiro`/`PCBuilder`.
 - `npm run optimize:cards` es manual. Un producto nuevo agregado sin correrlo usa la imagen completa
